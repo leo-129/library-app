@@ -1,0 +1,18 @@
+---
+# manifest.yml — Cloud Foundry deployment manifest for library-frontend
+# Deploy with: cf push
+
+applications:
+  - name: library-frontend
+    memory: 128M
+    instances: 1
+    buildpacks:
+      - nodejs_buildpack
+    command: node src/server.js
+    health-check-type: http
+    health-check-http-endpoint: /config
+    services:
+      - backend-config          
+    env:
+      NODE_ENV: production
+    

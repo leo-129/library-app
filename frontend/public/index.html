@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Library — Book Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:      #321e06;
+      --paper:    #f7f2e9;
+      --cream:    #ece7da;
+      --amber:    #ecc89c;
+      --amber-lt: #e8a84a;
+      --rust:     #9b3a1e;
+      --sage:     #4a6741;
+      --muted:    #7a6e5f;
+      --border:   #d4c9b8;
+      --white:    #fffdf8;
+      --shadow:   rgba(26,18,8,0.12);
+    }
+
+    html { font-size: 16px; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header mostly the top part  the library one  ── */
+    header {
+      background: var(--ink);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--amber-lt);
+      letter-spacing: 0.02em;
+    }
+    .logo span { color: var(--paper); font-style: italic; }
+
+    .header-status {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  
+
+    /* ── Layout ── */
+    .app {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 2rem;
+      gap: 2rem;
+    }
+
+    /* ── Panel / Card  csss ── */
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+    .panel-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--cream);
+    }
+    .panel-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .panel-header p { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .panel-body { padding: 1.5rem; }
+
+    /* ── Form  css part── */
+    .form-group { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--white);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(200,130,42,0.12); }
+    textarea { resize: vertical; min-height: 72px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 18px;
+      border: none; border-radius: 3px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .btn-primary { background: var(--amber); color: white; }
+    .btn-primary:hover { background: var(--amber-lt); }
+    .btn-danger  { background: var(--rust);  color: white; }
+    .btn-danger:hover  { background: #b34522; }
+    .btn-ghost   { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-ghost:hover   { border-color: var(--amber); color: var(--amber); }
+    .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+
+    .btn-group { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+
+    /* ── Search bar ── */
+    .search-row {
+      display: flex; gap: 0.5rem; margin-bottom: 1.25rem;
+    }
+    .search-row input { flex: 1; }
+
+    /* ── Book list ── */
+    .book-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .book-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 3px;
+      padding: 1rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 1rem;
+      transition: box-shadow 0.15s, transform 0.15s;
+      animation: fadeIn 0.25s ease;
+    }
+    .book-card:hover { box-shadow: 0 4px 12px var(--shadow); transform: translateY(-1px); }
+    .book-card.unavailable { border-left-color: var(--muted); opacity: 0.75; }
+
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:translateY(0) } }
+
+    .book-info { flex: 1; }
+    .book-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--ink); line-height: 1.3;
+    }
+    .book-author { font-size: 0.82rem; color: var(--muted); margin-top: 2px; font-style: italic; }
+    .book-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 6px; }
+
+    .tag {
+      font-size: 0.7rem; font-weight: 500;
+      padding: 2px 8px; border-radius: 2px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .tag-genre { background: rgba(200,130,42,0.12); color: var(--amber); }
+    .tag-year  { background: var(--cream); color: var(--muted); }
+    .tag-avail { background: rgba(75,100,65,0.1); color: var(--sage); }
+    .tag-unavail { background: rgba(155,58,30,0.1); color: var(--rust); }
+
+    .book-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+
+    /* ── Toast ── */
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast {
+      padding: 12px 18px; border-radius: 4px; font-size: 0.85rem; font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      animation: slideIn 0.25s ease;
+      max-width: 320px;
+    }
+    .toast-success { background: var(--sage); color: white; }
+    .toast-error   { background: var(--rust); color: white; }
+    .toast-info    { background: var(--ink);  color: var(--amber-lt); }
+    @keyframes slideIn { from{ transform:translateX(40px); opacity:0 } to{ transform:translateX(0); opacity:1 } }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+    .empty-state .icon { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; }
+    .empty-state p { font-family: 'Playfair Display', serif; font-style: italic; }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: flex; gap: 1rem; margin-bottom: 1.5rem;
+      padding: 0.75rem 1rem;
+      background: var(--cream); border: 1px solid var(--border); border-radius: 3px;
+    }
+    .stat { text-align: center; flex: 1; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--amber); }
+    .stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+    /* ── Edit mode ── */
+    .editing { border-left-color: var(--amber-lt) !important; background: rgba(200,130,42,0.04) !important; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .app { grid-template-columns: 1fr; padding: 1rem; }
+    }
+   </style>
+</head>
+ <!-- /* this is the staring of the html file */ -->
+<body>
+
+<header>
+  <div class="logo"><span>The</span> Library</div>
+</header>
+
+<div class="app">
+<!-- 
+  ── left : in the html file this is the left adit edit one ── -->
+  <aside>
+    <div class="panel">
+      <div class="panel-header">
+        <h2 id="form-title">Add a Book</h2>
+        <p id="form-subtitle">Fill in the details and click Add</p>
+      </div>
+      <div class="panel-body">
+        <input type="hidden" id="edit-id" />
+
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" id="f-title" placeholder="Book title" />
+        </div>
+        <div class="form-group">
+          <label>Author *</label>
+          <input type="text" id="f-author" placeholder="Author name" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Genre</label>
+            <select id="f-genre">
+              <!-- tried to include only few genre -->
+              <option value="">Select genre</option>
+              <option>Fiction</option>
+              <option>Non-Fiction</option>
+              <option>Science Fiction</option>
+              <option>Fantasy</option>
+              <option>Mystery</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <input type="number" id="f-year" placeholder="2024" min="1000" max="2099" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ISBN</label>
+          <input type="text" id="f-isbn" placeholder="e.g. 978-0-06-112008-4" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="f-desc" placeholder="Brief description of the book..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Availability</label>
+          <select id="f-available">
+            <option value="true">Available</option>
+            <option value="false">Checked Out</option>
+          </select>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-submit" onclick="submitForm()">＋ Add Book</button>
+          <button class="btn btn-ghost" id="btn-cancel" onclick="cancelEdit()" style="display:none">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- this is the right part of the html file  ── --> 
+  <main>
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-value" id="stat-total">—</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-value" id="stat-avail">—</div><div class="stat-label">Available</div></div>
+      <div class="stat"><div class="stat-value" id="stat-out">—</div><div class="stat-label">Checked Out</div></div>
+    </div>
+
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="Search by title, author or genre…" oninput="debounceSearch()" />
+      <button class="btn btn-ghost" onclick="loadBooks()">↺</button>
+    </div>
+
+    <div id="book-list" class="book-list">
+      <div class="empty-state"><span class="icon">📚</span><p>Loading your library…</p></div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ── Toast container the popup mesages goes here── -->
+<div id="toast-container"></div>
+
+<script>
+// ── API calls (through frontend )  java script part ────────────────────────────
+
+const api = {
+  async getBooks(search = '') {
+    const url = search ? `/proxy/books?search=${encodeURIComponent(search)}` : '/proxy/books';
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('Failed to load books');
+    return r.json();
+  },
+  async createBook(data) {
+    const r = await fetch('/proxy/books', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const json = await r.json();
+    if (!r.ok) throw new Error(json.error || 'Failed to create book');
+    return json;
+  },
+  async updateBook(id, data) {
+    const r = await fetch(`/proxy/books/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const json = await r.json();
+    if (!r.ok) throw new Error(json.error || 'Failed to update book');
+    return json;
+  },
+  async deleteBook(id) {
+    const r = await fetch(`/proxy/books/${id}`, { method: 'DELETE' });
+    const json = await r.json();
+    if (!r.ok) throw new Error(json.error || 'Failed to delete book');
+    return json;
+  }
+};
+
+// ── State (this stores all the books in the memory)─
+let books = [];
+let searchTimer = null;
+
+// ──  ─────────────────────────────────────────────────────────
+function getFormData() {
+  return {
+    title:       document.getElementById('f-title').value.trim(),
+    author:      document.getElementById('f-author').value.trim(),
+    genre:       document.getElementById('f-genre').value,
+    year:        document.getElementById('f-year').value ? parseInt(document.getElementById('f-year').value) : null,
+    isbn:        document.getElementById('f-isbn').value.trim() || null,
+    description: document.getElementById('f-desc').value.trim() || null,
+    available:   document.getElementById('f-available').value === 'true',
+  };
+}
+
+function clearForm() {
+  ['f-title','f-author','f-isbn','f-year','f-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-genre').value = '';
+  document.getElementById('f-available').value = 'true';
+  document.getElementById('edit-id').value = '';
+  document.getElementById('form-title').textContent = 'Add a Book';
+  document.getElementById('form-subtitle').textContent = 'Fill in the details and click Add';
+  document.getElementById('btn-submit').textContent = '＋ Add Book';
+  document.getElementById('btn-cancel').style.display = 'none';
+  document.querySelectorAll('.book-card').forEach(c => c.classList.remove('editing'));
+}
+
+function cancelEdit() { clearForm(); }
+// used for editing 
+function fillEditForm(book) {
+  document.getElementById('edit-id').value  = book.id;
+  document.getElementById('f-title').value  = book.title;
+  document.getElementById('f-author').value = book.author;
+  document.getElementById('f-genre').value  = book.genre || '';
+  document.getElementById('f-year').value   = book.year || '';
+  document.getElementById('f-isbn').value   = book.isbn || '';
+  document.getElementById('f-desc').value   = book.description || '';
+  document.getElementById('f-available').value = book.available ? 'true' : 'false';
+  document.getElementById('form-title').textContent = 'Edit Book';
+  document.getElementById('form-subtitle').textContent = `Editing: ${book.title}`;
+  document.getElementById('btn-submit').textContent = '✓ Save Changes';
+  document.getElementById('btn-cancel').style.display = '';
+  document.querySelectorAll('.book-card').forEach(c => c.classList.remove('editing'));
+  document.getElementById(`card-${book.id}`)?.classList.add('editing');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Submit (triggers when i add a book and click on submit)────────────────────────────────────────────────────────────────
+async function submitForm() {
+  const data = getFormData();
+  if (!data.title || !data.author) { toast('Title and Author are required', 'error'); return; }
+
+  const editId = document.getElementById('edit-id').value;
+  try {
+    if (editId) {
+      await api.updateBook(editId, data);
+      toast(`"${data.title}" updated successfully`, 'success');
+    } else {
+      await api.createBook(data);
+      toast(`"${data.title}" added to the library`, 'success');
+    }
+    clearForm();
+    await loadBooks();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+// ── Delete ────────────────────────────────────────────────────────────────
+async function deleteBook(id, title) {
+  if (!confirm(`Remove "${title}" from the library?`)) return;
+  try {
+    await api.deleteBook(id);
+    toast(`"${title}" removed`, 'info');
+    await loadBooks();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+// ── Load & render ─────────────────────────────────────────────────────────
+async function loadBooks(search = '') {
+  try {
+    const res = await api.getBooks(search);
+    books = res.data || [];
+    renderBooks(books);
+    updateStats(books);
+  } catch (err) {
+    document.getElementById('book-list').innerHTML = `
+      <div class="empty-state"><span class="icon">⚠️</span><p>${err.message}</p></div>`;
+  }
+}
+
+function updateStats(list) {
+  const avail = list.filter(b => b.available).length;
+  document.getElementById('stat-total').textContent = list.length;
+  document.getElementById('stat-avail').textContent = avail;
+  document.getElementById('stat-out').textContent   = list.length - avail;
+}
+
+function renderBooks(list) {
+  const container = document.getElementById('book-list');
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty-state"><span class="icon">📖</span><p>No books found. Add one!</p></div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(book => `
+    <div class="book-card ${!book.available ? 'unavailable' : ''}" id="card-${book.id}">
+      <div class="book-info">
+        <div class="book-title">${esc(book.title)}</div>
+        <div class="book-author">by ${esc(book.author)}</div>
+        <div class="book-meta">
+          ${book.genre ? `<span class="tag tag-genre">${esc(book.genre)}</span>` : ''}
+          ${book.year  ? `<span class="tag tag-year">${book.year}</span>` : ''}
+          <span class="tag ${book.available ? 'tag-avail' : 'tag-unavail'}">${book.available ? 'Available' : 'Checked Out'}</span>
+        </div>
+        ${book.description ? `<div style="font-size:0.8rem;color:var(--muted);margin-top:6px;line-height:1.5">${esc(book.description).substring(0,120)}${book.description.length>120?'…':''}</div>` : ''}
+      </div>
+      <div class="book-actions">
+        <button class="btn btn-ghost btn-sm" onclick='fillEditForm(${JSON.stringify(book).replace(/'/g, "&#39;")})'>Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBook(${book.id}, '${esc(book.title).replace(/'/g,"\\'")}')">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Search ────────────────────────────────────────────────────────────────
+function debounceSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    loadBooks(document.getElementById('search-input').value);
+  }, 350);
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+loadBooks();
+</script>
+</body>
+</html>

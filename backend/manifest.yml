@@ -1,0 +1,16 @@
+
+
+applications:
+  - name: library-backend
+    memory: 256M
+    instances: 1
+    buildpacks:
+      - nodejs_buildpack
+    command: node src/server.js
+    health-check-type: http
+    health-check-http-endpoint: /health
+    services:
+      - library-postgres       
+    env:
+      NODE_ENV: production
+ 
