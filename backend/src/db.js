@@ -8,11 +8,8 @@ function getDBConfig() {
     console.log('[db] Detected VCAP_SERVICES — using Cloud Foundry PostgreSQL binding');
     const vcap = JSON.parse(process.env.VCAP_SERVICES);
     const pgService =
-      vcap['postgresql'] ||
-      vcap['postgresql-db'] ||
-      vcap['elephantsql'] ||
-      vcap['aws-rds-postgresql'] ||
-      Object.values(vcap).flat().find(s => s.credentials && s.credentials.uri && s.credentials.uri.startsWith('postgres'));
+       vcap['postgresql-db'] 
+       Object.values(vcap).flat().find(s => s.credentials && s.credentials.uri && s.credentials.uri.startsWith('postgres'));
 
     if (!pgService) {
       throw new Error('No PostgreSQL service found in VCAP_SERVICES');

@@ -2,10 +2,10 @@
 
 const express = require('express');//server tool kit
 const cors = require('cors');
-require('dotenv').config();//access the .env file for ocally running the app
+require('dotenv').config();//access the .env file for locally running the app
 
-const { initDB } = require('./db');
-const bookRoutes = require('./routes/books');
+const { initDB } = require('./src/db');
+const bookRoutes = require('./src/routes/books');
 //----initialization---
 const app = express();
 
@@ -13,7 +13,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-
+//health endpoint 
 app.get('/health', (req, res) => {
   res.json({ status: 'UP', service: 'library-backend', timestamp: new Date() });
 });

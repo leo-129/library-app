@@ -6,7 +6,7 @@ applications:
     instances: 1
     buildpacks:
       - nodejs_buildpack
-    command: node src/server.js
+    command: node server.js
     health-check-type: http
     health-check-http-endpoint: /health
     services:
